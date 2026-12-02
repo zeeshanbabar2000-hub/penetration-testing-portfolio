@@ -1,4 +1,3 @@
-
 # SQL Injection
 
 This section documents SQL Injection labs I have completed during practical web security training.
