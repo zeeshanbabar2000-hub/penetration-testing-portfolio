@@ -79,6 +79,34 @@ Successfully completed the PortSwigger conditional-responses blind SQL injection
 
 Developers should use parameterized queries (prepared statements) instead of dynamically building SQL queries with untrusted input.
 
+
+
+## Additional Boolean Condition Examples
+
+The following examples demonstrate other ways to construct true and false SQL conditions. They are included for learning purposes and were not part of my recorded lab tests.
+
+**Example 1 — Always true**
+```sql
+' AND '2'='2
+```
+
+**Example 2 — Always false**
+```sql
+' AND '2'='3
+```
+
+**Example 3 — String comparison (true)**
+```sql
+' AND 'abc'='abc
+```
+
+**Example 4 — String comparison (false)**
+```sql
+' AND 'abc'='xyz
+```
+
+**Important:** These are illustrative examples. Whether a payload works depends on the application's SQL query structure and database syntax. They have not been verified in this lab.
+
 ---
 
 *All testing was performed in an authorized PortSwigger Web Security Academy training environment.*
