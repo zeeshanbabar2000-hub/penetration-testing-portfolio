@@ -4,12 +4,12 @@ This section documents my practical SQL Injection training and completed labs us
 
 ## Completed Labs
 
-1. [Blind SQL Injection — Conditional Responses](SQL-Injection/SQL-Injection/labs/conditional-responses.md)
-2. [Blind SQL Injection — Conditional Errors](SQL-Injection/SQL-Injection/labs/conditional-errors.md)
-3. [Visible Error-Based SQL Injection](SQL-Injection/SQL-Injection/labs/visible-error-based.md)
-4. [Time-Based Blind SQL Injection](SQL-Injection/SQL-Injection/labs/time-based-blind.md)
-5. [Retrieving Hidden Data](SQL-Injection/SQL-Injection/labs/retrieve-hidden-data.md)
-6. [SQL Injection — Login Bypass](SQL-Injection/SQL-Injection/labs/login-bypass.md)
+1. [Blind SQL Injection — Conditional Responses](SQL-Injection/labs/conditional-responses.md)
+2. [Blind SQL Injection — Conditional Errors](SQL-Injection/labs/conditional-errors.md)
+3. [Visible Error-Based SQL Injection](SQL-Injection/labs/visible-error-based.md)
+4. [Time-Based Blind SQL Injection](SQL-Injection/labs/time-based-blind.md)
+5. [Retrieving Hidden Data](SQL-Injection/labs/retrieve-hidden-data.md)
+6. [SQL Injection — Login Bypass](SQL-Injection/labs/login-bypass.md)
 
 ## Techniques Practised
 
