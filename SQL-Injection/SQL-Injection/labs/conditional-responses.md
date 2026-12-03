@@ -5,108 +5,134 @@
 - **Category:** Blind SQL Injection
 - **Technique:** Conditional Responses
 - **Platform:** PortSwigger Web Security Academy
+- **Injection Point:** `TrackingId` cookie
+- **Tools:** Burp Suite Community Edition and Repeater
 - **Status:** Completed
 
 ## 2. Objective
 
-The objective was to identify a blind SQL injection vulnerability by observing how the application's response changed when SQL conditions evaluated as true or false.
+The objective of this lab was to identify a blind SQL injection vulnerability by observing differences in the application's responses when SQL conditions evaluated as true or false.
+
+The application did not display database query results directly. Instead, I used changes in its response to investigate database information.
 
 ## 3. Tools Used
 
-- Burp Suite
+- Burp Suite Community Edition
 - Burp Suite Repeater
 - Web Browser
 - PortSwigger Web Security Academy
 
 ## 4. Testing Methodology
 
-1. Opened the lab website in the browser.
-2. Intercepted a request using Burp Suite.
-3. Located the `TrackingId` cookie in the HTTP request.
-4. Sent the request to Burp Suite Repeater.
-5. Modified the cookie value to test SQL conditions.
-6. Compared the application's responses.
+1. Opened the PortSwigger lab in the browser.
+2. Captured a request containing the `TrackingId` cookie.
+3. Sent the request to Burp Suite Repeater.
+4. Modified the cookie value with SQL conditions.
+5. Compared the responses from true and false conditions.
+6. Used conditional checks to investigate the administrator account.
+7. Tested password length and individual password characters by changing the SQL conditions.
 
-## 5. Payloads Used
+## 5. Main Payloads
 
-**True condition:**
+**True condition**
 
 ```sql
 ' AND '1'='1
 ```
 
-**False condition:**
+**False condition**
 
 ```sql
 ' AND '1'='2
 ```
 
+The first condition is always true, while the second is always false. Comparing the application responses helped identify the SQL injection behaviour.
+
 ## 6. Payload Explanation
 
 **True condition — `' AND '1'='1`**
 
-- `'` attempts to close the original string value.
+- `'` closes the original string.
 - `AND` adds another condition to the SQL query.
-- `'1'='1` is always true.
-- The application response can indicate that the condition evaluated successfully.
+- `'1'='1` always evaluates to true.
 
 **False condition — `' AND '1'='2`**
 
-- `'` attempts to close the original string value.
-- `AND` adds another SQL condition.
-- `'1'='2` is always false.
-- The application response can differ because the condition is false.
+- `'` closes the original string.
+- `AND` adds another condition.
+- `'1'='2` always evaluates to false.
 
-## 7. Observations
+The different results can cause the application to return different responses.
 
-- The true and false conditions produced different application responses.
-- I observed a difference in response length.
-- Comparing these responses helped identify the behavior of the SQL injection vulnerability.
+## 7. Additional Boolean Condition Examples
 
-## 8. Result
-
-Successfully completed the PortSwigger conditional-responses blind SQL injection lab using Burp Suite Repeater.
-
-## 9. Key Learning
-
-- Understanding blind SQL injection.
-- Testing true and false SQL conditions.
-- Modifying HTTP cookies during security testing.
-- Using Burp Suite Repeater to compare server responses.
-- Identifying vulnerabilities through indirect application behavior.
-
-## 10. Security Recommendation
-
-Developers should use parameterized queries (prepared statements) instead of dynamically building SQL queries with untrusted input.
-
-
-
-## Additional Boolean Condition Examples
-
-The following examples demonstrate other ways to construct true and false SQL conditions. They are included for learning purposes and were not part of my recorded lab tests.
+These examples demonstrate other true and false conditions.
 
 **Example 1 — Always true**
+
 ```sql
 ' AND '2'='2
 ```
 
 **Example 2 — Always false**
+
 ```sql
 ' AND '2'='3
 ```
 
 **Example 3 — String comparison (true)**
+
 ```sql
 ' AND 'abc'='abc
 ```
 
 **Example 4 — String comparison (false)**
+
 ```sql
 ' AND 'abc'='xyz
 ```
 
-**Important:** These are illustrative examples. Whether a payload works depends on the application's SQL query structure and database syntax. They have not been verified in this lab.
+The exact payload syntax depends on the application's SQL query structure and database.
 
----
+## 8. Practical Observations
 
-*All testing was performed in an authorized PortSwigger Web Security Academy training environment.*
+- The true and false conditions produced different application responses.
+- I observed differences in response content and response length.
+- The response included a visible “Welcome back” message when the tested condition was true.
+- I compared password-length conditions and identified the administrator password length as 20 characters.
+- These response differences allowed me to investigate database information without directly viewing query results.
+
+## 9. Result
+
+**Status: Completed**
+
+I completed the PortSwigger conditional-responses blind SQL injection lab using Burp Suite Repeater.
+
+I used Boolean conditions to identify the vulnerability, compare application responses, and investigate the administrator password length.
+
+## 10. Key Learning
+
+- Understanding blind SQL injection through conditional responses.
+- Testing true and false SQL conditions.
+- Modifying HTTP cookies during security testing.
+- Using Burp Suite Repeater to compare server responses.
+- Investigating password characteristics through Boolean conditions.
+- Recognising information leaks in application behaviour.
+
+## 11. Security Impact
+
+Blind SQL injection can allow an attacker to extract information from a database even when the application does not display query results.
+
+By repeatedly testing conditions and observing responses, an attacker may discover account details and other sensitive information.
+
+## 12. Security Recommendations
+
+- Use parameterized queries and prepared statements.
+- Never concatenate untrusted input directly into SQL statements.
+- Validate and safely handle cookie values.
+- Apply least-privilege database permissions.
+- Avoid exposing database-dependent response differences unnecessarily.
+
+**Practice Environment:** PortSwigger Web Security Academy.
+
+All testing was performed in an authorised training environment.
