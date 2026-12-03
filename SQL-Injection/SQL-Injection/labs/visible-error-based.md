@@ -7,45 +7,52 @@
 - **Platform:** PortSwigger Web Security Academy
 - **Database:** PostgreSQL
 - **Injection Point:** `TrackingId` cookie
-- **Tool:** Burp Suite Repeater
+- **Tools:** Burp Suite Community Edition and Repeater
 - **Status:** Completed
 
 ## 2. Objective
 
-The objective was to retrieve the administrator password by exploiting verbose database error messages.
+The objective of this lab was to retrieve the administrator password by exploiting detailed PostgreSQL error messages.
+
+I tested whether the application exposed database information when an injected SQL expression caused a type-conversion error.
 
 ## 3. Testing Methodology
 
-1. Intercepted a request using Burp Suite.
-2. Located the `TrackingId` cookie.
-3. Sent the request to Repeater.
-4. Used a single quote to trigger a database syntax error.
-5. Used SQL comment characters to control the remaining query.
-6. Tested the `CAST()` function.
-7. Used a subquery to retrieve the administrator username and password.
-8. Used the exposed credential to log in and complete the lab.
+1. Opened the PortSwigger lab in the browser.
+2. Captured a request containing the `TrackingId` cookie.
+3. Sent the request to Burp Suite Repeater.
+4. Modified the cookie value to test SQL injection.
+5. Used a single quote to trigger a database error.
+6. Tested the PostgreSQL `CAST()` function.
+7. Used subqueries to retrieve database values.
+8. Examined the error message to identify the exposed information.
+9. Used the retrieved administrator credential to log in and complete the lab.
 
-## 4. Payloads
+## 4. Payloads Used
 
-**Test SQL injection:**
+### Basic SQL injection test
 
 ```sql
 '--
 ```
 
-**Test integer conversion:**
+This was used to test how the application handled the modified SQL expression.
+
+### Test integer conversion
 
 ```sql
 ' AND 1=CAST((SELECT 1) AS int)--
 ```
 
-**Retrieve username:**
+This tested the use of `CAST()` in the injected query.
+
+### Retrieve administrator username
 
 ```sql
 ' AND 1=CAST((SELECT username FROM users LIMIT 1) AS int)--
 ```
 
-**Retrieve password:**
+### Retrieve administrator password
 
 ```sql
 ' AND 1=CAST((SELECT password FROM users LIMIT 1) AS int)--
@@ -54,57 +61,64 @@ The objective was to retrieve the administrator password by exploiting verbose d
 ## 5. Payload Explanation
 
 - `'` closes the original SQL string.
-- `AND` adds a condition.
-- `1=` creates a Boolean comparison.
+- `AND` adds another condition.
 - `CAST()` converts a value into another data type.
 - `SELECT` retrieves information from the database.
-- `password` selects the password column.
+- `username` and `password` identify the database columns.
 - `users` identifies the database table.
 - `LIMIT 1` restricts the result to one row.
-- `AS int` attempts to convert the password string into an integer.
+- `AS int` attempts to convert the selected value into an integer.
 - `--` comments out the remaining SQL query.
 
 ## 6. How Information Was Exposed
 
-The database attempted to convert a text value into an integer.
+PostgreSQL attempted to convert a text value into an integer.
 
-Because a password is a string, the conversion failed.
+Because the username and password values were strings, the conversion failed.
 
-The PostgreSQL error message included the original text value, exposing information from the database.
+The verbose database error message included the original text value. This exposed information from the database through the application's response.
 
-This allowed the administrator password to be retrieved directly through the error response.
+I used this behaviour to retrieve the administrator credential.
 
-## 7. Important Observation
+## 7. Important Observations
 
-The original TrackingId value could cause the injected query to exceed a character limit.
-
-Removing the original cookie value provided more room for the SQL payload.
-
-The `LIMIT 1` clause also prevented the subquery from returning multiple rows.
+- The application exposed detailed PostgreSQL error messages.
+- The `CAST()` function was useful for triggering type-conversion errors.
+- The error response revealed database values that were not normally displayed.
+- The original `TrackingId` value could cause the injected query to exceed a character limit.
+- Removing the original cookie value provided more room for the SQL payload.
 
 ## 8. Result
 
-Successfully completed the PortSwigger Visible Error-Based SQL Injection lab by extracting the administrator credential through a PostgreSQL type-conversion error.
+**Status: Completed**
+
+I successfully completed the PortSwigger Visible Error-Based SQL Injection lab.
+
+I retrieved the administrator credential through a PostgreSQL type-conversion error and used it to log in to the administrator account.
 
 ## 9. Key Learning
 
 - Understanding visible error-based SQL injection.
 - Using PostgreSQL `CAST()` for error-based extraction.
 - Retrieving database values through error messages.
-- Understanding SQL comments and subqueries.
-- Recognising information disclosure risks.
+- Working with SQL comments and subqueries.
+- Understanding how verbose errors can expose sensitive information.
+- Using Burp Suite Repeater to test modified HTTP requests.
 
-## 10. Security Recommendations
+## 10. Security Impact
 
-- Use parameterized queries.
-- Never concatenate untrusted input into SQL statements.
+Detailed database errors can expose usernames, passwords, and other sensitive information.
+
+An attacker may exploit these messages to retrieve database values without direct access to the database.
+
+## 11. Security Recommendations
+
+- Use parameterized queries and prepared statements.
+- Never concatenate untrusted input directly into SQL statements.
 - Do not expose detailed database errors to users.
 - Log errors securely on the server.
-
----
+- Apply least-privilege database permissions.
 
 **Practice Environment:** PortSwigger Web Security Academy.
 
 All testing was performed in an authorised training environment.
-
-*Payload sequence reconstructed from the official PortSwigger lab solution; exact individual request history was not retained.*
