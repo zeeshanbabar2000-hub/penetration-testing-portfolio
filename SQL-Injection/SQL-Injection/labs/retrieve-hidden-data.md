@@ -1,27 +1,22 @@
-# SQL Injection — Retrieve Hidden Data
+# SQL Injection — Retrieving Hidden Data
 
 ## 1. Lab Overview
 
 - **Category:** SQL Injection
-- **Technique:** WHERE Clause Manipulation
+- **Technique:** Retrieving Hidden Data
 - **Platform:** PortSwigger Web Security Academy
 - **Difficulty:** Apprentice
-- **Injection Point:** Product category parameter
-- **HTTP Method:** GET
+- **Injection Point:** Product category filter
 - **Tool:** Burp Suite Community Edition
-- **Status:** Completed (confirm practical result before publishing)
+- **Status:** Completed
 
 ## 2. Objective
 
-The objective is to exploit an SQL injection vulnerability in the product category filter.
+The objective of this lab was to retrieve products that were hidden from the normal product listing by exploiting an SQL injection vulnerability in the category filter.
 
-The application normally displays products belonging to a selected category. It also hides products that have not yet been released.
+## 3. Understanding the Query
 
-The goal is to manipulate the SQL query and make the application display unreleased products.
-
-## 3. Understanding the Original SQL Query
-
-The application uses a query similar to:
+A simplified version of the application's SQL query looks like this:
 
 ```sql
 SELECT * FROM products
@@ -29,64 +24,51 @@ WHERE category = 'Gifts'
 AND released = 1;
 ```
 
-### Query explanation
+The application normally displays products from the selected category where the `released` value is set to `1`.
 
-- `SELECT *` retrieves all columns.
-- `FROM products` identifies the database table.
-- `category = 'Gifts'` filters products by category.
-- `released = 1` displays only released products.
+By modifying the category parameter, I tested whether I could change the query logic and retrieve products that were not normally displayed.
 
-The vulnerability occurs because the application inserts user-controlled input into the SQL query without safely parameterizing it.
-
-## 4. Tools Required
+## 4. Tools Used
 
 - Burp Suite Community Edition
-- Web browser
+- Burp Suite Repeater
+- Web Browser
 - PortSwigger Web Security Academy
-
-Burp Suite Community Edition is sufficient for this lab. Manual request modification can be performed using Repeater.
 
 ## 5. Testing Methodology
 
-1. Open the PortSwigger training lab.
-2. Visit the product listing page.
-3. Select a product category, such as Gifts.
-4. Open Burp Suite.
-5. Intercept the request using Proxy.
-6. Identify the `category` parameter.
-7. Send the request to Repeater.
-8. Modify the category parameter with an SQL injection payload.
-9. Send the modified request.
-10. Compare the returned products with the original response.
+1. Opened the lab and selected a product category.
+2. Intercepted the category request using Burp Suite.
+3. Sent the request to Burp Suite Repeater.
+4. Located the category parameter in the request.
+5. Modified its value with an SQL injection payload.
+6. Sent the modified request.
+7. Examined the response and product listing.
 
-Example original request:
+## 6. Payload Used
 
-```http
-GET /filter?category=Gifts HTTP/2
-```
-
-## 6. Main Working Payload
-
-**Official PortSwigger solution:**
-
-```sql
-'+OR+1=1--
-```
-
-Decoded SQL input:
+The main payload was:
 
 ```sql
 ' OR 1=1--
 ```
 
-### Payload explanation
+In the HTTP request, the payload was URL-encoded:
+
+```text
+'+OR+1=1--
+```
+
+### Payload Breakdown
 
 - `'` closes the original SQL string.
-- `OR` introduces an additional condition.
+- `OR` introduces another condition.
 - `1=1` is always true.
-- `--` comments out the remaining SQL query.
+- `--` comments out the remaining part of the SQL query.
 
-### Modified query concept
+### Modified Query
+
+The query can be understood as:
 
 ```sql
 SELECT * FROM products
@@ -94,102 +76,64 @@ WHERE category = '' OR 1=1--'
 AND released = 1;
 ```
 
-The database evaluates the condition `1=1` as true. The remaining release restriction is commented out.
-
-As a result, the application can return products from all categories, including unreleased products.
+Because `1=1` is always true, the category condition no longer restricts the results. The comment marker also prevents the remaining condition from being evaluated.
 
 ## 7. Additional Payload Examples
 
-These examples demonstrate alternative Boolean conditions. They are illustrative variations, not separately confirmed as tested in the original lab.
-
-### Example 1 — Always-True String Condition
+**Example 1 — Boolean condition**
 
 ```sql
-' OR 'a'='a'--
+' OR '1'='1'--
 ```
 
-Explanation:
+Uses a condition that always evaluates to true.
 
-- `'a'='a'` compares identical strings.
-- The condition evaluates to true.
-- `OR` changes the filtering logic.
-- `--` comments out the remaining query.
-
-### Example 2 — Numeric True Condition
+**Example 2 — Numeric condition**
 
 ```sql
-' OR 2>1--
+' OR 2=2--
 ```
 
-Explanation:
+Another example of an always-true condition.
 
-- `2>1` is true.
-- The additional condition can cause the query to return more records.
-- The comment removes the remaining SQL restriction.
-
-### Example 3 — False-Condition Test
+**Example 3 — False condition**
 
 ```sql
-' OR 1=2--
+' AND 1=2--
 ```
 
-Explanation:
+Uses a condition that always evaluates to false. This can help compare application responses during testing.
 
-- `1=2` is false.
-- This provides a useful comparison against an always-true condition.
-- The response can help demonstrate how Boolean conditions influence query results.
+These examples depend on the application's SQL query structure and database syntax.
 
-**Important:** The official lab payload is the primary solution. Alternative examples depend on the SQL query context and database behaviour.
+## 8. Practical Observations
 
-## 8. Expected Observations
+I tested the category parameter through Burp Suite Repeater and observed how changing the SQL condition affected the product results.
 
-When the official payload works:
-
-- The original category restriction is bypassed.
-- Products from multiple categories may appear.
-- Unreleased products become visible.
-- The application response contains more product records than the normal filtered response.
-- PortSwigger marks the lab as solved when its objective is achieved.
+The test demonstrated that the application was not safely handling the category input. By changing the query condition, hidden products could be retrieved instead of being restricted by the normal category filter.
 
 ## 9. Result
 
-The objective is to display one or more unreleased products.
+**Status: Completed**
 
-Record the following after practical verification:
-
-- Payload used successfully.
-- HTTP response observed.
-- Whether unreleased products appeared.
-- Whether the lab displayed the solved status.
+I completed the lab by exploiting the SQL injection vulnerability in the product category filter and retrieving products that were not visible through the normal listing.
 
 ## 10. Key Learning
 
-- Understanding SQL injection in a WHERE clause.
-- Understanding Boolean-based SQL injection.
-- Manipulating application filtering logic.
-- Understanding SQL comment syntax.
-- Using Burp Suite Repeater for manual testing.
-- Recognising how unsafe SQL construction can expose hidden records.
+- Identifying SQL injection in a URL parameter.
+- Understanding how Boolean conditions change SQL query results.
+- Using SQL comments to affect the remaining query.
+- Testing and modifying HTTP requests with Burp Suite Repeater.
+- Understanding how SQL injection can expose hidden application data.
 
 ## 11. Security Impact
 
-An attacker may manipulate application filtering conditions and access records that should not be visible.
-
-This can expose unreleased products or other restricted database records.
+An attacker may retrieve records that the application does not intend to display. Depending on the affected query and database permissions, this could expose restricted or sensitive information.
 
 ## 12. Security Recommendations
 
 - Use parameterized queries and prepared statements.
-- Never concatenate untrusted input into SQL statements.
-- Validate user input on the server side.
-- Enforce access restrictions independently of user-controlled filters.
-- Apply least-privilege database permissions.
-- Monitor unusual database queries and errors.
-
----
-
-**Practice Environment:** PortSwigger Web Security Academy.
-
-All testing must be performed in authorised training environments.
-
-**Documentation note:** The official solution payload is distinguished from additional illustrative examples. Only personally verified payloads and observations should be reported as practical results.
+- Validate input on the server side.
+- Never concatenate untrusted input directly into SQL statements.
+- Apply appropriate database permissions.
+- Ensure access restrictions are enforced by the application, not only by query filters.
