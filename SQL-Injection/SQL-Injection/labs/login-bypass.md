@@ -7,21 +7,18 @@
 - **Platform:** PortSwigger Web Security Academy
 - **Difficulty:** Apprentice
 - **Injection Point:** Login username parameter
-- **HTTP Method:** POST (login form)
 - **Tool:** Burp Suite Community Edition
-- **Status:** Pending practical verification
+- **Status:** Completed
 
 ## 2. Objective
 
-The objective is to exploit an SQL injection vulnerability in the application's login function.
+The objective of this lab was to bypass the login process by exploiting an SQL injection vulnerability.
 
-Normally, the application checks both the username and password before allowing access.
+I tested whether the application's login query could be manipulated to access the administrator account without knowing its password.
 
-The goal is to manipulate the SQL query so that the application logs in as the `administrator` user without knowing the correct password.
+## 3. Understanding the Login Query
 
-## 3. Understanding the Original SQL Query
-
-A simplified example of the login query is:
+A simplified version of the application's SQL query looks like this:
 
 ```sql
 SELECT * FROM users
@@ -29,66 +26,47 @@ WHERE username = 'wiener'
 AND password = 'bluecheese';
 ```
 
-### Query explanation
+The application checks the supplied username and password against the database. Both conditions normally need to match before the user can log in.
 
-- `SELECT *` retrieves all columns from the matching record.
-- `FROM users` identifies the users table.
-- `username = 'wiener'` checks the supplied username.
-- `password = 'bluecheese'` checks the supplied password.
-- Both conditions must normally be true for a matching record.
+The vulnerability occurs when user input is directly included in the SQL query without proper parameterization.
 
-The vulnerability occurs when user input is inserted into the SQL query without safe parameterization.
-
-## 4. Tools Required
+## 4. Tools Used
 
 - Burp Suite Community Edition
-- Web browser
+- Burp Suite Repeater
+- Web Browser
 - PortSwigger Web Security Academy
-
-Burp Suite Community Edition is sufficient. Repeater can be used to modify and resend the login request.
 
 ## 5. Testing Methodology
 
-1. Open the official PortSwigger lab.
-2. Visit the login page.
-3. Enter a normal username and an arbitrary password.
-4. Submit the login form.
-5. Open Burp Suite and locate the login request in HTTP history.
-6. Send the request to Repeater.
-7. Identify the `username` parameter.
-8. Replace its value with the official SQL injection payload.
-9. Keep an arbitrary password in the password parameter.
-10. Send the modified request.
-11. Check the response and browser session to verify whether the administrator account was accessed.
+1. Opened the PortSwigger lab and visited the login page.
+2. Entered a normal username and an arbitrary password.
+3. Intercepted the login request using Burp Suite.
+4. Sent the request to Repeater.
+5. Located the username parameter.
+6. Modified the username value with the SQL injection payload.
+7. Sent the modified request.
+8. Checked the login response and authenticated session.
 
-Example request format:
+## 6. Payload Used
 
-```http
-POST /login HTTP/2
-Content-Type: application/x-www-form-urlencoded
-
-username=wiener&password=example
-```
-
-This is an illustrative request format. The actual request may contain additional headers and cookies.
-
-## 6. Main Working Payload
-
-**Official PortSwigger solution:**
+The payload used for the login bypass was:
 
 ```sql
 administrator'--
 ```
 
-Enter this value in the username field and use an arbitrary password.
+I placed this value in the username parameter and supplied an arbitrary password.
 
-### Payload explanation
+### Payload Breakdown
 
-- `administrator` specifies the target username.
-- `'` closes the SQL string containing the username.
-- `--` starts an SQL comment, causing the remaining query text to be ignored in this context.
+- `administrator` identifies the account I wanted to access.
+- `'` closes the original SQL string.
+- `--` comments out the remaining part of the SQL query.
 
-### Modified query concept
+### Modified Query
+
+The query can be understood as:
 
 ```sql
 SELECT * FROM users
@@ -96,105 +74,67 @@ WHERE username = 'administrator'--'
 AND password = 'example';
 ```
 
-The comment prevents the remaining password condition from being evaluated as part of the SQL statement.
-
-The query can therefore return the administrator record without checking the supplied password.
+The SQL comment causes the password condition after it to be ignored. This allows the query to return the administrator record without checking the supplied password.
 
 ## 7. Additional Payload Examples
 
-These are illustrative variations for learning. They are not confirmed as tested in this specific lab.
+These examples show other SQL comment and Boolean techniques.
 
-### Example 1 — Comment with whitespace
+**Example 1 — Comment with whitespace**
 
 ```sql
 administrator'-- 
 ```
 
-Explanation:
+The trailing whitespace is relevant because some SQL databases require whitespace after the `--` comment marker.
 
-- Closes the username string.
-- Uses the SQL comment marker.
-- The trailing whitespace can matter because some SQL databases require whitespace after `--`.
-
-### Example 2 — MySQL comment marker
+**Example 2 — MySQL comment marker**
 
 ```sql
 administrator'#
 ```
 
-Explanation:
+In MySQL, `#` can be used to comment out the remaining query.
 
-- `#` is a comment marker in MySQL.
-- It can cause the remaining query text to be ignored.
-- This is database-specific and is not the official lab payload.
-
-### Example 3 — Boolean condition
+**Example 3 — Boolean-based condition**
 
 ```sql
 ' OR '1'='1'--
 ```
 
-Explanation:
+The condition `'1'='1'` is always true. This is a general SQL injection example and depends on the application's query structure.
 
-- `'` closes the original string.
-- `OR` introduces another condition.
-- `'1'='1'` is always true.
-- `--` comments out the remaining query.
+## 8. Practical Observations
 
-This is a general SQL injection example, not a confirmed working payload for this lab.
+During this lab, I used Burp Suite Repeater to modify the login request and test the username parameter.
 
-**Important:** Use the official payload as the primary solution. Alternative examples depend on the application's query structure and database behaviour.
-
-## 8. Expected Observations
-
-When the official payload works:
-
-- The application accepts the modified login request.
-- The password condition is bypassed.
-- The browser receives an authenticated session.
-- The account page identifies the logged-in user as `administrator`.
-- PortSwigger displays the lab as solved.
+The important part of the test was understanding how the SQL comment marker affected the remaining password condition and how this could lead to authentication bypass.
 
 ## 9. Result
 
-Complete this section after practical testing:
+**Status: Completed**
 
-- **Payload used:** Record the exact payload.
-- **Injection location:** Username parameter.
-- **Password supplied:** Record that an arbitrary password was used.
-- **Response observed:** Record the HTTP response or redirect.
-- **Account accessed:** Confirm whether the administrator account opened.
-- **Lab status:** Record whether PortSwigger displayed "Lab Solved".
-
-Do not report a successful login until you have personally verified it.
+The lab demonstrated how an SQL injection vulnerability in a login form can allow access to an account without its correct password.
 
 ## 10. Key Learning
 
-- Understanding SQL injection in login functionality.
+- Identifying SQL injection in login functionality.
 - Understanding how SQL comments affect query execution.
-- Recognising authentication bypass vulnerabilities.
-- Using Burp Suite Repeater to modify HTTP requests.
-- Understanding how unsafe SQL construction can compromise accounts.
+- Bypassing authentication through unsafe SQL query construction.
+- Modifying login requests with Burp Suite Repeater.
+- Understanding the security impact of authentication bypass.
 
 ## 11. Security Impact
 
-A successful authentication bypass can allow an attacker to access another user's account without knowing their password.
+A login bypass vulnerability can allow an attacker to access another user's account without knowing the correct password.
 
-If the affected account has administrator privileges, the impact can be severe.
+If the affected account has administrator privileges, the vulnerability can have a serious impact on the application.
 
 ## 12. Security Recommendations
 
 - Use parameterized queries and prepared statements.
-- Never concatenate untrusted input into SQL statements.
+- Never concatenate untrusted input directly into SQL statements.
 - Use secure password hashing and verification.
 - Enforce authentication and authorization on the server side.
 - Apply least-privilege database permissions.
-- Monitor unusual login activity and database errors.
-
----
-
-**Practice Environment:** PortSwigger Web Security Academy.
-
-All testing must be performed in authorised training environments.
-
-**Documentation note:** The official solution is separated from illustrative payload examples. Only personally verified results should be reported as completed practical work.
+- Monitor unusual login activity.
