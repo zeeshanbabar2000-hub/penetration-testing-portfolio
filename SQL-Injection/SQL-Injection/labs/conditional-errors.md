@@ -7,46 +7,48 @@
 - **Platform:** PortSwigger Web Security Academy
 - **Database:** Oracle
 - **Injection Point:** `TrackingId` cookie
-- **Tool:** Burp Suite Repeater
+- **Tools:** Burp Suite Community Edition and Repeater
 - **Status:** Completed
 
 ## 2. Objective
 
-The objective was to identify a blind SQL injection vulnerability by triggering database errors when specific SQL conditions were true.
+The objective of this lab was to identify a blind SQL injection vulnerability by triggering database errors when specific SQL conditions were true.
 
-Unlike conditional-response testing, this technique uses database errors as an indirect signal to determine whether a condition is true or false.
+Instead of displaying database information directly, the application revealed information through differences in its responses.
 
 ## 3. Testing Methodology
 
-1. Opened the PortSwigger lab in a browser.
-2. Intercepted the HTTP request using Burp Suite.
+1. Opened the PortSwigger lab in the browser.
+2. Captured the HTTP request using Burp Suite.
 3. Located the `TrackingId` cookie.
 4. Sent the request to Burp Suite Repeater.
-5. Modified the cookie value to test SQL expressions.
-6. Compared normal responses with database error responses.
-7. Used conditional SQL logic to investigate the administrator account.
+5. Modified the cookie value with Oracle SQL expressions.
+6. Compared responses when conditions were true and false.
+7. Used conditional errors to investigate the administrator account and password.
 
-## 4. Payloads
+## 4. Payloads Used
 
-**Basic Oracle query test**
+### Basic Oracle query test
 
 ```sql
 xyz'||(SELECT '' FROM dual)||'
 ```
 
-This tests whether a subquery can be executed in the injected SQL expression.
+This tested whether a subquery could be executed inside the injected expression.
 
-**Condition that triggers an error**
+### Condition that triggers an error
 
 ```sql
 xyz'||(SELECT CASE WHEN (1=1) THEN TO_CHAR(1/0) ELSE '' END FROM dual)||'
 ```
 
-**Condition that does not trigger an error**
+### Condition that does not trigger an error
 
 ```sql
 xyz'||(SELECT CASE WHEN (1=2) THEN TO_CHAR(1/0) ELSE '' END FROM dual)||'
 ```
+
+The true condition attempts division by zero and triggers an error. The false condition returns an empty string instead.
 
 ## 5. Understanding the Payload
 
@@ -55,71 +57,82 @@ xyz'||(SELECT CASE WHEN (1=2) THEN TO_CHAR(1/0) ELSE '' END FROM dual)||'
 - `||` concatenates SQL expressions in Oracle.
 - `SELECT` executes a database query.
 - `CASE WHEN` evaluates a condition.
-- `1=1` is true; `1=2` is false.
-- `TO_CHAR(1/0)` attempts division by zero and triggers a database error.
-- `ELSE ''` returns an empty string when the condition is false.
+- `1=1` is true.
+- `1=2` is false.
+- `TO_CHAR(1/0)` attempts division by zero and triggers an error.
 - `FROM dual` uses Oracle's built-in one-row table.
 
 ## 6. Checking the Administrator Account
 
-A conditional error can also test whether a particular database record exists.
+I used conditional SQL logic to investigate whether the administrator record existed.
 
 ```sql
 xyz'||(SELECT CASE WHEN (1=1) THEN TO_CHAR(1/0) ELSE '' END FROM users WHERE username='administrator')||'
 ```
 
-If the administrator record exists and the condition is true, the expression can trigger an error.
+The result of the condition could be observed through the application's response.
 
 ## 7. Password Length Testing
 
-The following expression tests whether the administrator's password is longer than one character:
+I also used the `LENGTH()` function to test the administrator password length.
 
 ```sql
 xyz'||(SELECT CASE WHEN LENGTH(password)>1 THEN TO_CHAR(1/0) ELSE '' END FROM users WHERE username='administrator')||'
 ```
 
-By changing the number, the password length can be determined through the error response.
+By changing the number in the condition, I could test different password lengths.
 
 ## 8. Character Extraction
 
-The following expression checks whether the first password character is `a`:
+To test individual password characters, I used Oracle's `SUBSTR()` function.
+
+Example:
 
 ```sql
-xyz'||(SELECT CASE WHEN SUBSTR(password,1,1)='a' THEN TO_CHAR(1/0) ELSE '' END FROM users WHERE username='administrator')||'
+xyz'||(SELECT CASE WHEN SUBSTR(password,1,1)='p' THEN TO_CHAR(1/0) ELSE '' END FROM users WHERE username='administrator')||'
 ```
 
-The character position and tested character can be changed to investigate the password one character at a time.
+This checks whether the first character of the administrator password is `p`.
 
-## 9. Observations
+By changing the character position and candidate character, the same method can be used to investigate the remaining password.
 
-- Conditional SQL expressions produced different results depending on whether the condition was true or false.
-- A division-by-zero expression could trigger a database error.
-- Error responses provided an indirect way to test database conditions.
-- The technique could be used to investigate account data without displaying the data directly.
+## 9. Practical Observations
+
+- True and false conditions produced different application responses.
+- The division-by-zero expression triggered a database error.
+- I observed differences between normal responses and error responses, including HTTP 200 and HTTP 500 responses.
+- I identified the first administrator password character as `p`.
+- The technique allowed database information to be investigated without displaying the password directly.
 
 ## 10. Result
 
-The conditional-error technique was used to investigate database conditions in the authorised PortSwigger training lab.
+**Status: Completed**
+
+I completed the conditional-error SQL injection lab by using Oracle SQL expressions to trigger errors based on database conditions.
+
+I used this technique to investigate the administrator account and test password characteristics.
 
 ## 11. Key Learning
 
 - Understanding blind SQL injection through conditional errors.
-- Recognising Oracle SQL concatenation and the `DUAL` table.
-- Using `CASE WHEN` to control database behaviour.
-- Using database errors as an indirect information channel.
-- Testing account information and password characteristics.
+- Using Oracle SQL concatenation and the `DUAL` table.
+- Working with `CASE WHEN` conditions.
+- Using division-by-zero errors as an indirect information channel.
+- Testing password length and individual characters.
+- Comparing HTTP responses during SQL injection testing.
 
-## 12. Security Recommendations
+## 12. Security Impact
+
+Conditional-error SQL injection can expose database information even when the application does not directly display query results.
+
+An attacker may use repeated conditions to investigate account information and sensitive database values.
+
+## 13. Security Recommendations
 
 - Use parameterized queries and prepared statements.
-- Never build SQL queries by directly concatenating untrusted input.
+- Never concatenate untrusted input directly into SQL statements.
 - Avoid exposing detailed database errors to users.
 - Log database errors securely on the server.
-
----
+- Apply least-privilege database permissions.
 
 **Practice Environment:** PortSwigger Web Security Academy.
-
-All testing was performed in an authorised training environment.
-
-*Note: These payloads document the reconstructed lab technique. The exact character-testing method and final extracted password should only be added if confirmed from your own lab work.*
