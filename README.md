@@ -1,35 +1,45 @@
-# penetration-testing-portfolio
-My ethical hacking and penetration testing learning portfolio. Select Public.
+penetration-testing-portfolio
 
-Welcome to my cybersecurity learning portfolio. I am a student of penetration testing, building practical skills through hands-on labs and structured study.
+This repository contains my practical work and learning in cybersecurity and penetration testing.
 
-## Learning Areas
+I use PortSwigger Web Security Academy and other legal training environments to practise different security techniques.
 
-### SQL Injection — Completed
+SQL Injection - Completed
 
-Practical work completed in the following areas:
-- Blind SQL injection with conditional responses
-- Blind SQL injection with conditional errors
-- Visible error-based SQL injection
-- Time-based blind SQL injection
+I have completed 10 SQL Injection labs using Burp Suite.
 
-### Cross-Site Scripting (XSS) — In Progress
+Topics I practised include:
 
-Currently studying and practising:
+- Blind SQL Injection
+- Conditional responses and errors
+- Time-based SQL Injection
+- Error-based SQL Injection
+- Login bypass
+- UNION-based attacks
+- Retrieving data from database tables
+
+"View SQL Injection Labs" (SQL-Injection/README.md)
+
+Cross-Site Scripting (XSS) - In Progress
+
+I am currently working on XSS labs and practising:
+
 - Reflected XSS
 - Stored XSS
 - DOM-based XSS
-- HTML attribute and JavaScript string contexts
-- DOM sources and sinks
+- HTML attributes
+- JavaScript contexts
+- Sources and sinks
 
-## Practice Environment
+I will keep adding my lab work as I complete and understand more topics.
 
-I use legal, intentionally vulnerable training labs, including PortSwigger Web Security Academy, to develop and practise web application security skills.
+Tools
 
-## Important Note
+- Burp Suite Community Edition
+- Kali Linux
+- Web Browser
+- PortSwigger Web Security Academy
 
-All activities documented here are for education and authorised security testing only. I do not test systems without permission.
+Note
 
-## Progress
-
-This portfolio will be updated as I complete and verify more labs.
+All practical testing in this repository is carried out in authorised labs and training environments.
