@@ -1,4 +1,4 @@
-penetration-testing-portfolio
+Penetration Testing Portfolio
 
 This repository contains my practical work and learning in cybersecurity and penetration testing.
 
