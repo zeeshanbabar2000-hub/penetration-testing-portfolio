@@ -36,6 +36,6 @@ Tools Used
 
 I used Burp Suite to test payloads, change requests and compare server responses. I have documented the steps, payloads and results for each lab.
 
-Status: labs completed.
+Status: All 10 labs completed.
 
 All testing was done in authorised training labs.
