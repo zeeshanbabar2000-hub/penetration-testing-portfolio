@@ -2,25 +2,25 @@ SQL Injection — Retrieve Multiple Values in a Single Column
 
 1. Lab Overview
 
-- Category: SQL Injection
-- Technique: UNION-Based SQL Injection
-- Platform: PortSwigger Web Security Academy
-- Difficulty: Practitioner
-- Injection Point: Product category filter
-- Tool: Burp Suite Community Edition
-- Status: In Progress
+Category: SQL Injection
+Technique: UNION-Based SQL Injection
+Platform: PortSwigger Web Security Academy
+Difficulty: Practitioner
+Injection Point: Product category filter
+Tools: Burp Suite Community Edition, Repeater, Web Browser
+Status: Completed
 
 2. Objective
 
-The objective of this lab is to retrieve multiple pieces of information from a database when the application displays only one suitable text column.
+The objective of this lab was to retrieve multiple pieces of information from a database when the application displays only one suitable text column.
 
-The technique uses SQL concatenation to combine multiple values into a single returned column.
+I used SQL concatenation to combine multiple values into a single returned column.
 
 3. Understanding the Technique
 
 Sometimes a UNION-based SQL injection allows only one column to display text.
 
-Instead of retrieving separate values in separate columns, SQL concatenation can combine them into one string.
+Instead of retrieving separate values in separate columns, SQL concatenation can combine multiple values into one string.
 
 For example, two database fields can be combined into a single result:
 
@@ -28,14 +28,7 @@ SELECT username || ':' || password FROM users;
 
 The exact concatenation syntax depends on the database management system.
 
-4. Tools Used
-
-- Burp Suite Community Edition
-- Burp Suite Repeater
-- Web Browser
-- PortSwigger Web Security Academy
-
-5. Testing Methodology
+4. Testing Methodology
 
 1. Opened the PortSwigger lab.
 2. Selected a product category.
@@ -48,39 +41,35 @@ The exact concatenation syntax depends on the database management system.
 9. Reviewed the application response.
 10. Used the returned information to complete the lab.
 
-6. Example Payloads
+5. Payloads Used
 
-The following examples demonstrate concatenation in a PostgreSQL-style database.
+The lab uses Oracle database syntax. Oracle uses "||" for string concatenation.
 
-Example 1 — Combine username and password:
+Example 1 — Test a text-compatible column:
 
-username || ':' || password
+' UNION SELECT NULL,'abc'--
 
-Example 2 — Combine two text values:
+Example 2 — Combine username and password:
 
-'admin' || ':' || 'test'
+' UNION SELECT NULL,username || '~' || password FROM users--
 
-Example 3 — Use concatenation in a UNION query:
+The second payload combines the username and password using "~" as a separator.
 
-' UNION SELECT username || ':' || password FROM users--
-
-These examples assume a compatible one-column UNION position. The actual payload must match the original query's column count and database syntax.
-
-7. Practical Observations
+6. Practical Observations
 
 - Concatenation can combine multiple values into one text result.
-- A separator such as ":" makes the returned values easier to distinguish.
+- A separator such as "~" makes the returned values easier to distinguish.
 - Database systems may use different concatenation operators or functions.
 - The number of returned columns must still match the original query.
 - Burp Suite Repeater helps compare responses during testing.
 
-8. Result
+7. Result
 
-Status: In Progress
+The lab was successfully completed by retrieving multiple database values through a single text-compatible column.
 
-The practical result will be updated after completing the PortSwigger exercise.
+Status: Completed
 
-9. Key Learning
+8. Key Learning
 
 - Combining multiple database values into one result.
 - Understanding SQL string concatenation.
@@ -88,13 +77,13 @@ The practical result will be updated after completing the PortSwigger exercise.
 - Applying concatenation in UNION-based SQL injection.
 - Understanding database-specific SQL syntax.
 
-10. Security Impact
+9. Security Impact
 
 An SQL injection vulnerability may allow an attacker to retrieve multiple sensitive database values through a single displayed column.
 
 This can expose account information and other data that should remain protected.
 
-11. Security Recommendations
+10. Security Recommendations
 
 - Use parameterized queries and prepared statements.
 - Avoid building SQL queries through string concatenation of user input.
@@ -104,4 +93,4 @@ This can expose account information and other data that should remain protected.
 
 Practice Environment: PortSwigger Web Security Academy.
 
-All testing should be performed only in authorised training environments.
+All testing was performed in an authorised training environment.
