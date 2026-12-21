@@ -2,19 +2,19 @@ SQL Injection — Retrieve Data from Other Tables
 
 1. Lab Overview
 
-- Category: SQL Injection
-- Technique: UNION-Based SQL Injection
-- Platform: PortSwigger Web Security Academy
-- Difficulty: Practitioner
-- Injection Point: Product category filter
-- Tool: Burp Suite Community Edition
-- Status: In Progress
+Category: SQL Injection
+Technique: UNION-Based SQL Injection
+Platform: PortSwigger Web Security Academy
+Difficulty: Practitioner
+Injection Point: Product category filter
+Tools: Burp Suite Community Edition, Repeater, Web Browser
+Status: Completed
 
 2. Objective
 
-The objective is to use a UNION-based SQL injection vulnerability to retrieve information from a different database table.
+The objective was to use a UNION-based SQL injection vulnerability to retrieve information from a different database table.
 
-In this lab, the target table is "users". It contains usernames and passwords, including the administrator account.
+In this lab, the target table was "users". It contained usernames and passwords, including the administrator account.
 
 3. Understanding the Technique
 
@@ -30,14 +30,7 @@ In the previous labs, I practised identifying the number of columns and finding 
 
 This lab applies those techniques to retrieve data from another table.
 
-4. Tools Used
-
-- Burp Suite Community Edition
-- Burp Suite Repeater
-- Web Browser
-- PortSwigger Web Security Academy
-
-5. Testing Methodology
+4. Testing Methodology
 
 1. Opened the PortSwigger lab.
 2. Selected a product category.
@@ -50,9 +43,9 @@ This lab applies those techniques to retrieve data from another table.
 9. Reviewed the response to identify the returned account information.
 10. Used the lab's intended login process to verify the administrator account.
 
-6. Payload Used
+5. Payloads Used
 
-The following example assumes the original query returns two columns and both positions accept text:
+The following payload assumes the original query returns two columns and both positions accept text.
 
 Retrieve usernames and passwords:
 
@@ -64,7 +57,7 @@ URL-encoded version:
 
 The query selects the "username" and "password" columns from the "users" table.
 
-7. Additional Payload Examples
+6. Additional Payload Examples
 
 These examples demonstrate the same technique in the authorised training environment.
 
@@ -78,7 +71,7 @@ Example 2 — Retrieve passwords:
 
 These examples assume a two-column query. The selected columns must match the original query's column count and data types.
 
-8. Practical Observations
+7. Practical Observations
 
 - The UNION statement can retrieve information from a different table.
 - The table and column names must be known or discovered.
@@ -86,13 +79,13 @@ These examples assume a two-column query. The selected columns must match the or
 - Burp Suite Repeater makes it easier to modify requests and compare responses.
 - Application responses can reveal information that was not intended to be publicly accessible.
 
-9. Result
+8. Result
 
-Status: In Progress
+The lab was successfully completed by retrieving account information from the "users" table and verifying the administrator account through the intended login process.
 
-The practical exercise and final result will be updated after completing the PortSwigger lab.
+Status: Completed
 
-10. Key Learning
+9. Key Learning
 
 - Using UNION-based SQL injection to access another table.
 - Selecting specific database columns.
@@ -100,13 +93,13 @@ The practical exercise and final result will be updated after completing the Por
 - Applying column-count and data-type checks.
 - Analysing application responses with Burp Suite Repeater.
 
-11. Security Impact
+10. Security Impact
 
 An SQL injection vulnerability may allow an attacker to access information stored in database tables beyond the application's intended query.
 
 Depending on database permissions, exposed information may include usernames, password hashes, personal information, or other sensitive records.
 
-12. Security Recommendations
+11. Security Recommendations
 
 - Use parameterized queries and prepared statements.
 - Never construct SQL queries by directly concatenating user input.
@@ -116,4 +109,4 @@ Depending on database permissions, exposed information may include usernames, pa
 
 Practice Environment: PortSwigger Web Security Academy.
 
-All testing should be performed only in authorised training environments.
+All testing was performed in an authorised training environment.
