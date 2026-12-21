@@ -14,15 +14,15 @@ Status: Completed
 
 The objective of this lab was to identify which column in the original SQL query could accept text data.
 
-After determining the number of columns returned by the original query, I used UNION SELECT statements to test which column was compatible with a string value.
+The lab provided a random string that I needed to retrieve through a UNION-based SQL injection.
 
-3. Understanding the Query
+3. Understanding the Technique
 
 A UNION-based SQL injection requires both SELECT statements to return the same number of columns.
 
-The data types of corresponding columns must also be compatible.
+The original query in this lab returns three columns.
 
-To identify a text-compatible column, I used a test string such as "abc" in different column positions while keeping the other positions as NULL.
+After confirming the column count, I tested each column using the random string provided by the lab to identify which column was compatible with text data.
 
 4. Testing Methodology
 
@@ -31,63 +31,67 @@ To identify a text-compatible column, I used a test string such as "abc" in diff
 3. Captured the category request using Burp Suite.
 4. Sent the request to Burp Suite Repeater.
 5. Located the "category" parameter.
-6. Used the previously identified column count.
-7. Tested a string value in different column positions.
-8. Compared the application responses.
-9. Identified the column that accepted text.
-10. Confirmed that the lab was solved.
+6. Confirmed that the original query returned three columns.
+7. Retrieved the random string displayed by the lab.
+8. Tested the random string in the first column.
+9. Repeated the test in the second and third columns.
+10. Compared the responses to identify the text-compatible column.
+11. Confirmed that the lab was solved when the requested string appeared in the results.
 
 5. Payloads Used
 
-I used a test string to check whether a column could accept text.
+Step 1 — Confirm the number of columns:
 
-Example payload for two columns:
+' UNION SELECT NULL,NULL,NULL--
 
-' UNION SELECT 'abc',NULL--
+This payload confirms that the UNION query uses three columns.
 
-I then tested the text value in the second column:
+Step 2 — Test the first column:
 
-' UNION SELECT NULL,'abc'--
+' UNION SELECT 'RANDOM_VALUE',NULL,NULL--
 
-Payload Breakdown
+Step 3 — Test the second column:
 
-- "'" closes the original SQL string.
-- "UNION" combines the results of two SELECT statements.
-- "SELECT" starts the second query.
-- "'abc'" provides a test string.
-- "NULL" acts as a placeholder for another column.
-- "--" comments out the remaining part of the original query.
+' UNION SELECT NULL,'RANDOM_VALUE',NULL--
+
+Step 4 — Test the third column:
+
+' UNION SELECT NULL,NULL,'RANDOM_VALUE'--
+
+Replace "RANDOM_VALUE" with the exact random string provided by the PortSwigger lab.
+
+The column that returns the requested string without a database error is compatible with text data.
 
 6. Practical Observations
 
-I used Burp Suite Repeater to test different column positions.
+I used Burp Suite Repeater to test the three column positions.
 
-The number of columns remained the same in each UNION SELECT statement.
+The number of columns remained the same in every UNION SELECT statement.
 
-I compared the responses to identify which column accepted the text value.
+I compared the application responses to identify which column accepted the random string.
 
-This helped me understand how column data types affect UNION-based SQL injection.
+This demonstrated how data-type compatibility affects UNION-based SQL injection.
 
 7. Result
 
-The lab was successfully completed by identifying a column that could accept text data.
+The lab was successfully completed by identifying a text-compatible column and returning the random string provided by the lab.
 
 Status: Completed
 
 8. Key Learning
 
 - Understanding data-type compatibility in UNION attacks.
-- Identifying text-compatible columns.
-- Using string values to test column positions.
-- Keeping the same number of columns in UNION SELECT statements.
+- Confirming the number of columns returned by a query.
+- Testing individual column positions with text values.
+- Using a lab-provided random string to verify the result.
 - Modifying HTTP requests with Burp Suite Repeater.
 - Comparing application responses during SQL injection testing.
 
 9. Security Impact
 
-An attacker may use a text-compatible column in a UNION query to retrieve database information.
+An attacker may use a text-compatible column in a UNION query to retrieve information from other database tables.
 
-If the application is vulnerable, this can expose sensitive information stored in other database tables.
+If the application is vulnerable, this can expose sensitive information that should not be publicly accessible.
 
 10. Security Recommendations
 
