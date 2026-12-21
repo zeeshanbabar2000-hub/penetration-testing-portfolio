@@ -2,119 +2,100 @@ SQL Injection — Find a Column Containing Text
 
 1. Lab Overview
 
-- Category: SQL Injection
-- Technique: UNION-Based SQL Injection
-- Platform: PortSwigger Web Security Academy
-- Difficulty: Practitioner
-- Injection Point: Product category filter
-- Tool: Burp Suite Community Edition
-- Status: Completed
+Category: SQL Injection
+Technique: UNION-Based SQL Injection
+Platform: PortSwigger Web Security Academy
+Difficulty: Apprentice
+Injection Point: Product category filter
+Tools: Burp Suite Community Edition, Repeater, Web Browser
+Status: Completed
 
 2. Objective
 
-The objective of this lab was to identify which column in the original SQL query could accept and display text.
+The objective of this lab was to identify which column in the original SQL query could accept text data.
 
-After determining the number of columns, I tested different column positions using a text marker to find a compatible column.
+After determining the number of columns returned by the original query, I used UNION SELECT statements to test which column was compatible with a string value.
 
-3. Understanding the Technique
+3. Understanding the Query
 
-A UNION-based SQL injection attack combines the results of two SELECT statements.
+A UNION-based SQL injection requires both SELECT statements to return the same number of columns.
 
-Both queries must return the same number of columns, and corresponding columns must have compatible data types.
+The data types of corresponding columns must also be compatible.
 
-For example, a query with two columns can be tested using:
+To identify a text-compatible column, I used a test string such as "abc" in different column positions while keeping the other positions as NULL.
 
-SELECT name, description FROM products;
-
-The goal is to identify which result column can display a text value.
-
-4. Tools Used
-
-- Burp Suite Community Edition
-- Burp Suite Repeater
-- Web Browser
-- PortSwigger Web Security Academy
-
-5. Testing Methodology
+4. Testing Methodology
 
 1. Opened the PortSwigger lab and accessed the shop website.
 2. Selected a product category.
 3. Captured the category request using Burp Suite.
 4. Sent the request to Burp Suite Repeater.
-5. Used the previously identified column count.
-6. Tested a text marker in different column positions.
-7. Compared the application responses.
-8. Identified the column that accepted and displayed the text marker.
-9. Confirmed that the lab was solved.
+5. Located the "category" parameter.
+6. Used the previously identified column count.
+7. Tested a string value in different column positions.
+8. Compared the application responses.
+9. Identified the column that accepted text.
+10. Confirmed that the lab was solved.
 
-6. Payloads Used
+5. Payloads Used
 
-I used a simple text marker to test column compatibility.
+I used a test string to check whether a column could accept text.
 
-First column:
+Example payload for two columns:
 
 ' UNION SELECT 'abc',NULL--
 
-Second column:
+I then tested the text value in the second column:
 
 ' UNION SELECT NULL,'abc'--
 
-The marker "abc" helps identify which column is capable of displaying text in the application response.
+Payload Breakdown
 
-7. Additional Payload Examples
+- "'" closes the original SQL string.
+- "UNION" combines the results of two SELECT statements.
+- "SELECT" starts the second query.
+- "'abc'" provides a test string.
+- "NULL" acts as a placeholder for another column.
+- "--" comments out the remaining part of the original query.
 
-The following examples demonstrate the same technique with different text markers.
+6. Practical Observations
 
-Example 1:
+I used Burp Suite Repeater to test different column positions.
 
-' UNION SELECT 'test',NULL--
+The number of columns remained the same in each UNION SELECT statement.
 
-Example 2:
+I compared the responses to identify which column accepted the text value.
 
-' UNION SELECT NULL,'test'--
+This helped me understand how column data types affect UNION-based SQL injection.
 
-Example 3:
+7. Result
 
-' UNION SELECT 'hello',NULL--
-
-The number of NULL values and the marker position must match the column count discovered in the previous lab.
-
-8. Practical Observations
-
-I used Burp Suite Repeater to test text values in different column positions.
-
-A text marker makes it easier to recognise which column is reflected in the application's response.
-
-This technique helps identify a suitable column for retrieving text through a UNION-based SQL injection.
-
-9. Result
+The lab was successfully completed by identifying a column that could accept text data.
 
 Status: Completed
 
-The text-column testing exercise was completed in PortSwigger Web Security Academy.
+8. Key Learning
 
-10. Key Learning
+- Understanding data-type compatibility in UNION attacks.
+- Identifying text-compatible columns.
+- Using string values to test column positions.
+- Keeping the same number of columns in UNION SELECT statements.
+- Modifying HTTP requests with Burp Suite Repeater.
+- Comparing application responses during SQL injection testing.
 
-- Understanding UNION column compatibility.
-- Identifying columns that accept text values.
-- Using harmless text markers during testing.
-- Testing different column positions.
-- Comparing application responses in Burp Suite Repeater.
-- Understanding how UNION-based SQL injection can expose database information.
+9. Security Impact
 
-11. Security Impact
+An attacker may use a text-compatible column in a UNION query to retrieve database information.
 
-If an application allows user input to modify SQL query structure, an attacker may be able to retrieve information from other database tables.
+If the application is vulnerable, this can expose sensitive information stored in other database tables.
 
-This can expose sensitive application or database information.
-
-12. Security Recommendations
+10. Security Recommendations
 
 - Use parameterized queries and prepared statements.
-- Avoid constructing SQL statements through string concatenation.
-- Validate and safely handle user-controlled input.
+- Never concatenate untrusted input directly into SQL statements.
+- Validate and safely handle user-controlled parameters.
 - Apply least-privilege database permissions.
-- Avoid exposing detailed database errors to users.
+- Avoid exposing database errors and internal query details.
 
 Practice Environment: PortSwigger Web Security Academy.
 
